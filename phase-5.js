@@ -607,8 +607,10 @@
         const oppAvg = match.teams[1 - teamIndex].reduce((sum, item) => sum + gradeValue(item.grade), 0) / 2;
         const facingStronger = oppAvg < ownAvg;
         const delta = teamIndex === winner ? (facingStronger ? 2 : 1) : (facingStronger ? -1 : -2);
-        let rating = (player.rating || 0) + delta;
-        let grade = player.grade;
+        const ratingBefore = player.rating || 0;
+        const gradeBefore = player.grade;
+        let rating = ratingBefore + delta;
+        let grade = gradeBefore;
         const gradeIndex = gradeValue(grade);
 
         if (rating >= 6 && gradeIndex > 0) {
@@ -627,6 +629,18 @@
           rating,
           grade
         }).eq('id', player.id);
+        await state.sb.from('player_grade_history').insert({
+          session_id: state.session.id,
+          match_id: match.id,
+          player_id: player.id,
+          grade_before: gradeBefore,
+          grade_after: grade,
+          rating_before: ratingBefore,
+          rating_after: rating,
+          rating_delta: delta,
+          result: teamIndex === winner ? 'menang' : 'kalah',
+          opponent_grades: match.teams[1 - teamIndex].map((item) => item.grade).join(', ')
+        });
         await state.sb.from('attendance').update({
           status: 'active',
           wait_started_at: now
