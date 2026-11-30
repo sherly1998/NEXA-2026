@@ -205,7 +205,12 @@
         return;
       }
 
-      $('#form').innerHTML = '<div class="ok">Anda sudah hadir. Nama Anda sudah masuk ke rotasi admin.</div>';
+      const { data: me } = await sb.from('players').select('id,name,grade,games,wins,balls,rating').eq('id', playerId).single();
+      const { data: rankingPlayers } = await sb.from('players').select('id,rating').eq('archived', false).order('rating', { ascending: false }).order('name');
+      const myRank = Math.max(1, (rankingPlayers || []).findIndex((p) => p.id === playerId) + 1);
+      const losses = Math.max(0, (me?.games || 0) - (me?.wins || 0));
+      const winRate = me?.games ? Math.round((me.wins / me.games) * 100) : 0;
+      $('#form').innerHTML = `<div class="ok">Anda sudah hadir. Nama Anda sudah masuk ke rotasi admin.</div><div class="card" style="margin-top:12px"><b>Data saya</b><p>Ranking saat ini: <b>#${myRank}</b></p><p>Grade: <b>${esc(me?.grade || '-')}</b> · Rating: <b>${me?.rating || 0}</b></p><p>${me?.games || 0} match · ${me?.wins || 0} menang · ${losses} kalah · Win rate ${winRate}%</p></div>`;
     }
 
     $('#existing').addEventListener('change', () => {
