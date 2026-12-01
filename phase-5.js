@@ -88,12 +88,14 @@
         @media(max-width:520px){.nexa5 .tabs{grid-template-columns:repeat(2,1fr)}.nexa5 .score{grid-template-columns:1fr}}
       </style>
       <div class="nexa5">
-        <div class="small">Versi rotasi 5.4 — pola grade fleksibel saat diperlukan</div>
+        <div class="small">Versi rotasi 5.5 — dukungan hingga 6 lapangan</div>
         <div class="card2 top">
           <div class="line">
             <select id="nexaCourts" class="grow">
               <option value="3">3 lapangan aktif</option>
               <option value="4">4 lapangan aktif</option>
+              <option value="5">5 lapangan aktif</option>
+              <option value="6">6 lapangan aktif</option>
             </select>
             <button id="newSession">Sesi baru</button>
           </div>
