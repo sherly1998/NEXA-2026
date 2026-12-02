@@ -149,8 +149,8 @@
   }
 
   function renderRanking() {
-    const weeklyCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
     const now = new Date();
+    const dailyCutoff = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
     const monthlyCutoff = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
     const build = (cutoff) => {
       const byPlayer = new Map();
@@ -161,14 +161,14 @@
       });
       return [...byPlayer.values()].map((r) => ({ ...r, weeksCount: r.weeks.size, winRate: r.matches ? r.wins / r.matches : 0 })).sort((a, b) => b.rating - a.rating);
     };
-    const weekly = build(weeklyCutoff).filter((r) => r.matches >= 3);
+    const daily = build(dailyCutoff);
     const monthly = build(monthlyCutoff).filter((r) => r.weeksCount >= 4);
     const best = monthly[0];
     const improved = [...monthly].sort((a, b) => b.delta - a.delta)[0];
     const consistent = [...monthly].sort((a, b) => b.winRate - a.winRate || b.matches - a.matches)[0];
     const card = (title, row, value) => row ? `<div class="card2"><b>${title}</b><div style="font-size:20px;margin-top:8px">${esc(row.name)}</div><div class="small">Grade ${esc(row.grade)} · ${value}</div></div>` : `<div class="card2"><b>${title}</b><p class="small">Belum ada pemain yang memenuhi syarat.</p></div>`;
-    const weeklyTable = weekly.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td>${esc(r.grade)}</td><td>${r.matches}</td><td>${r.wins}</td><td>${Math.round(r.winRate * 100)}%</td><td>${r.rating}</td></tr>`).join('');
-    $('#nexaContent').innerHTML = `<div class="small" style="margin-bottom:8px">Ranking mingguan: minimal 3 match dalam 7 hari · Konsisten bulanan: aktif minimal 4 minggu berbeda</div>${card('Pemain Terbaik Bulanan', best, 'rating ' + (best?.rating ?? '-'))}${card('Most Improved Bulanan', improved, 'perubahan rating ' + (improved?.delta > 0 ? '+' : '') + (improved?.delta ?? '-'))}${card('Pemain Paling Konsisten Bulanan', consistent, `${Math.round((consistent?.winRate || 0) * 100)}% menang dari ${consistent?.matches || 0} match`)}<div class="card2"><b>Ranking mingguan</b><div style="overflow:auto;margin-top:8px"><table><tr><th>#</th><th>Pemain</th><th>Grade</th><th>Match</th><th>Menang</th><th>Win rate</th><th>Rating</th></tr>${weeklyTable || '<tr><td colspan="7">Belum ada pemain yang memenuhi syarat ranking minggu ini.</td></tr>'}</table></div></div>`;
+    const dailyTable = daily.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td>${esc(r.grade)}</td><td>${r.matches}</td><td>${r.wins}</td><td>${Math.round(r.winRate * 100)}%</td><td>${r.rating}</td></tr>`).join('');
+    $('#nexaContent').innerHTML = `<div class="small" style="margin-bottom:8px">Ranking harian diperbarui dari match selesai hari ini · Konsisten bulanan: aktif minimal 4 minggu berbeda</div>${card('Pemain Terbaik Bulanan', best, 'rating ' + (best?.rating ?? '-'))}${card('Most Improved Bulanan', improved, 'perubahan rating ' + (improved?.delta > 0 ? '+' : '') + (improved?.delta ?? '-'))}${card('Pemain Paling Konsisten Bulanan', consistent, `${Math.round((consistent?.winRate || 0) * 100)}% menang dari ${consistent?.matches || 0} match`)}<div class="card2"><b>Ranking hari ini</b><div style="overflow:auto;margin-top:8px"><table><tr><th>#</th><th>Pemain</th><th>Grade</th><th>Match</th><th>Menang</th><th>Win rate</th><th>Rating</th></tr>${dailyTable || '<tr><td colspan="7">Belum ada match selesai hari ini.</td></tr>'}</table></div></div>`;
   }
 
   function renderStatistics() {
