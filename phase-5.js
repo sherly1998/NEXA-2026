@@ -88,7 +88,7 @@
         @media(max-width:520px){.nexa5 .tabs{grid-template-columns:repeat(2,1fr)}.nexa5 .score{grid-template-columns:1fr}}
       </style>
       <div class="nexa5">
-        <div class="small">Versi rotasi 5.5 — dukungan hingga 6 lapangan</div>
+        <div class="small">Versi rotasi 5.6 — ranking bulanan lengkap</div>
         <div class="card2 top">
           <div class="line">
             <select id="nexaCourts" class="grow">
