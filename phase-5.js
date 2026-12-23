@@ -162,9 +162,10 @@
       return [...byPlayer.values()].map((r) => ({ ...r, weeksCount: r.weeks.size, winRate: r.matches ? r.wins / r.matches : 0 })).sort((a, b) => b.rating - a.rating);
     };
     const daily = build(dailyCutoff);
-    const monthly = build(monthlyCutoff).filter((r) => r.weeksCount >= 4);
-    const best = monthly[0];
-    const improved = [...monthly].sort((a, b) => b.delta - a.delta)[0];
+    const monthlyAll = build(monthlyCutoff);
+    const monthly = monthlyAll.filter((r) => r.weeksCount >= 4);
+    const best = monthlyAll[0];
+    const improved = [...monthlyAll].sort((a, b) => b.delta - a.delta)[0];
     const consistent = [...monthly].sort((a, b) => b.winRate - a.winRate || b.matches - a.matches)[0];
     const card = (title, row, value) => row ? `<div class="card2"><b>${title}</b><div style="font-size:20px;margin-top:8px">${esc(row.name)}</div><div class="small">Grade ${esc(row.grade)} · ${value}</div></div>` : `<div class="card2"><b>${title}</b><p class="small">Belum ada pemain yang memenuhi syarat.</p></div>`;
     const dailyTable = daily.map((r, i) => `<tr><td>${i + 1}</td><td>${esc(r.name)}</td><td>${esc(r.grade)}</td><td>${r.matches}</td><td>${r.wins}</td><td>${Math.round(r.winRate * 100)}%</td><td>${r.rating}</td></tr>`).join('');
